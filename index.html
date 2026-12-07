@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b101e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Antigravity" />
+  <title>أنتي جرافيتي السحابي</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <button class="icon-btn" id="btnChats" title="المحادثات">☰</button>
+      <div class="brand-wrap">
+        <span class="brand-title">أنتي جرافيتي السحابي</span>
+        <span class="status-pill" id="statusPill">
+          <span class="status-dot"></span>
+          <span id="statusText">سيرفر سحابي نشط — صفر استهلاك لباقتك</span>
+        </span>
+      </div>
+      <button class="icon-btn" id="btnPhones" title="تثبيت ع الآيفون والأندرويد">📱 تثبيت</button>
+      <button class="icon-btn" id="btnSettings" title="مفتاح التشغيل">🔑</button>
+    </header>
+
+    <!-- Smart One-Tap Install Banner (Android / Desktop / iOS) -->
+    <div id="installBar" class="install-bar hidden">
+      <span id="installBarText">📲 ثبّت أنتي جرافيتي كتطبيق رسمي على جهازك الآن!</span>
+      <button id="btnInstallNow" class="install-cta">تثبيت بضغطة واحدة</button>
+    </div>
+
+    <!-- Cloud Execution Mode Selector -->
+    <div class="mode-bar">
+      <button class="mode-chip active" data-mode="agent">
+        ☁️ وكيل Linux السحابي (يكمل لو النت فصل)
+      </button>
+      <button class="mode-chip" data-mode="fast">
+        ⚡ الوضع السريع + بحث جوجل
+      </button>
+      <button class="mode-chip" data-mode="deep">
+        🔬 الباحث العميق في الخلفية
+      </button>
+    </div>
+
+    <!-- Offline Reassurance Banner -->
+    <div id="offlineBanner" class="offline-banner hidden">
+      📡 النت فاصل حالياً — متقلقش! مهمتك شغالة جوه سحابة Google وأول ما يرجع النت هتظهر النتيجة كاملة.
+    </div>
+
+    <!-- Chat Area -->
+    <main class="chat-scroll" id="chatScroll">
+      <div id="welcomeBox" class="welcome-box">
+        <img src="./icon-192.png" alt="Antigravity" class="welcome-logo" />
+        <h1>أنتي جرافيتي للآيفون والأندرويد والمتصفح 🚀</h1>
+        <p>
+          ابعت أمرك واقفل الموبايل أو افصل الراوتر براحتك — التنفيذ بيتم جوه بيئة Linux سحابية من Google وبسرعة نت السحابة!
+        </p>
+        <div class="chips-grid">
+          <button class="chip-card" data-prompt="صمملي موقع صفحة هبوط عصري كامل بالعربي في كود HTML واحد متكامل مع التصميم عشان أعاينه فوراً">
+            🌐 صمملي موقع عربي كامل أعاينه لايف هنا
+          </button>
+          <button class="chip-card" data-prompt="ابنيلي لعبة ويب ممتعة تشتغل باللمس على الآيفون والأندرويد والماوس على المتصفح في كود HTML متكامل">
+            🎮 ابنيلي لعبة تشتغل باللمس ع الموبايل والمتصفح
+          </button>
+          <button class="chip-card" data-prompt="اكتب سكريبت بايثون على سيرفرك السحابي وجربه بنفسك واطبعلي النتيجة النهائية بعد التحقق">
+            🐍 شغّل كود بايثون على سيرفر Linux السحابي
+          </button>
+          <button class="chip-card" data-prompt="ابحث على الإنترنت واكتبلي تقرير شامل ومنظم بأحدث المعلومات والروابط">
+            🔎 ابحث في جوجل واكتبلي تقرير مفصل
+          </button>
+        </div>
+      </div>
+      <div id="messagesList"></div>
+    </main>
+
+    <!-- Composer -->
+    <footer class="composer-bar">
+      <button class="icon-btn" id="btnNewQuick" title="محادثة جديدة">➕</button>
+      <textarea
+        id="promptInput"
+        class="prompt-input"
+        rows="1"
+        placeholder="اكتب أمرك هنا... واقفل الشاشة أو النت براحتك!"
+      ></textarea>
+      <button id="btnSend" class="send-btn">إرسال 🚀</button>
+    </footer>
+  </div>
+
+  <!-- Multi-Device Install & QR Pairing Modal (iPhone + Android + Browser) -->
+  <div id="phonesModal" class="backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h2>📱 تثبيت على الآيفون والأندرويد والمتصفح</h2>
+        <button class="icon-btn" data-close="phonesModal">✕</button>
+      </div>
+      <div class="sheet-body">
+        <button id="btnDirectInstallModal" class="primary-btn hidden">
+          📲 تثبيت التطبيق على هذا الجهاز فوراً بضغطة واحدة
+        </button>
+
+        <div style="text-align:center;">
+          <p style="margin:4px 0 6px; font-size:0.88rem; color:#cbd5e1;">
+            افتح كاميرا <strong>الآيفون</strong> و <strong>الأندرويد</strong> ووجّهها على الباركود ده (هينقل التفعيل ويفتح التطبيق جاهز فوراً بدون كتابة أي شيء!):
+          </p>
+          <div id="qrContainer" class="qr-box"></div>
+          <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.82rem;color:#93c5fd;cursor:pointer;margin-bottom:10px;">
+            <input type="checkbox" id="chkIncludeKey" checked />
+            نقل مفتاح التشغيل تلقائياً داخل الـ QR للموبايلين
+          </label>
+          <button id="btnCopyAppLink" class="secondary-btn">🔗 نسخ رابط التطبيق لإرساله واتساب/تيليجرام</button>
+        </div>
+
+        <div class="install-steps-card">
+          <strong>🍏 التثبيت على الآيفون (iPhone Safari):</strong><br />
+          بعد مسح الـ QR في سفاري ⬅️ اضغط رمز <strong>المشاركة ⬆️</strong> أسفل الشاشة ⬅️ اختر <strong>"إضافة إلى الشاشة الرئيسية" (Add to Home Screen)</strong> ⬅️ اضغط <strong>إضافة</strong>.
+        </div>
+
+        <div class="install-steps-card">
+          <strong>🤖 التثبيت على الأندرويد (Android Chrome):</strong><br />
+          بعد مسح الـ QR ⬅️ اضغط الزر الأخضر <strong>"تثبيت بضغطة واحدة"</strong> أعلى التطبيق (أو من قائمة النقاط الثلاث <strong>⋮ ⬅️ تثبيت التطبيق / Install app</strong>).
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chats History Modal -->
+  <div id="chatsModal" class="backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h2>💬 المحادثات المحفوظة</h2>
+        <button class="icon-btn" data-close="chatsModal">✕</button>
+      </div>
+      <button id="btnNewChat" class="primary-btn">➕ محادثة سحابية جديدة</button>
+      <div id="chatsContainer" class="sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- Live HTML Preview Modal -->
+  <div id="previewModal" class="backdrop hidden">
+    <div class="sheet fullscreen">
+      <div class="sheet-header">
+        <h2>👁️ معاينة حية للمشروع</h2>
+        <button class="icon-btn" data-close="previewModal">✕ إغلاق</button>
+      </div>
+      <iframe id="previewFrame" style="flex:1;width:100%;border:1px solid rgba(255,255,255,0.12);border-radius:12px;background:#fff;" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+    </div>
+  </div>
+
+  <!-- API Key Setup Modal -->
+  <div id="settingsModal" class="backdrop hidden">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h2>🔑 تفعيل أنتي جرافيتي السحابي (مرة واحدة)</h2>
+        <button class="icon-btn" data-close="settingsModal">✕</button>
+      </div>
+      <div class="sheet-body">
+        <p style="color:#94a3b8; font-size:0.87rem; line-height:1.7; margin-top:0;">
+          ادخل مفتاح Gemini المجاني هنا على المتصفح مرة واحدة، وبعدها امسح الـ QR بكاميرا الآيفون والأندرويد هيتفعّلوا هما الاتنين أوتوماتيك بدون كتابة!
+        </p>
+        <a href="https://aistudio.google.com/app/api-keys" target="_blank" rel="noopener" class="secondary-btn">
+          1️⃣ اضغط هنا لإنشاء/نسخ المفتاح المجاني من جوجل (Create API key) ↗
+        </a>
+        <div id="currentKeyStatus" style="font-size:0.82rem; color:#10b981; margin:4px 0;"></div>
+        <input type="password" id="apiKeyInput" class="key-input" placeholder="AIzaSy..." autocomplete="off" />
+        <button id="btnSaveKey" class="primary-btn">2️⃣ حفظ وتفعيل + إظهار باركود الموبايلين 🚀</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
